@@ -7,6 +7,10 @@
     <title>Moje filmy MEGA</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         html, body {
             margin: 0;
             padding: 0;
@@ -20,29 +24,65 @@
 
         body {
             display: flex;
-            flex-direction: column;
         }
 
-        .menu {
-            padding: 12px;
+        /* LEWA LISTA FILMÓW */
+
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            height: 100%;
             background: #151515;
-            text-align: center;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #333;
         }
 
-        select {
-            background: #252525;
-            color: white;
-            border: 1px solid #555;
-            border-radius: 8px;
-            padding: 12px 20px;
-            font-size: 20px;
-            cursor: pointer;
-            max-width: 95%;
+        .header {
+            padding: 22px 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            background: #202020;
+            border-bottom: 2px solid #333;
         }
+
+        .film-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .film {
+            width: 100%;
+            padding: 20px 12px;
+            margin-bottom: 10px;
+            background: #292929;
+            color: white;
+            border: 3px solid transparent;
+            border-radius: 8px;
+            font-size: 20px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+            .film.selected {
+                background: #164b80;
+                border-color: #42a5ff;
+                color: white;
+            }
+
+            .film:focus {
+                outline: 3px solid #fff;
+                outline-offset: -3px;
+            }
+
+        /* PRAWA STRONA - ODTWARZACZ */
 
         .player {
             flex: 1;
-            min-height: 0;
+            min-width: 0;
+            height: 100%;
             background: #000;
         }
 
@@ -57,54 +97,85 @@
 
 <body>
 
-    <div class="menu">
-        <select id="filmSelect">
-            <option value="">-- Wybierz film --</option>
+    <!-- LISTA FILMÓW -->
 
-            <option value="https://mega.nz/embed/f0w33QwT#Uidx_xvWsUXkjVAtRRQLJEqFrdQI1rBx5T414nO0mp0">
-                Film 1
-            </option>
+    <div class="sidebar">
 
-            <option value="https://mega.nz/file/KkI31YAL#rIEGTnFf0dxjtNtVkmjuMfBtBB4dvETMjYadaMXVrHw">
-                Film 2
-            </option>
+        <div class="header">
+            MOJE FILMY
+        </div>
 
-            <option value="https://mega.nz/file/CooTwJxT#Em9MUAfGRCUp2Hq6SDAgtD3TaU0myX6kYkMAzBr2hv0">
-                Film 3
-            </option>
+        <div class="film-list" id="filmList">
 
-            <option value="https://mega.nz/file/SxYwAZ5L#9MwIBVkZUG5ZyNHk7maGckswNJt34COdNrkj57gveOs">
-                Film 4
-            </option>
+            <button class="film selected"
+                    data-link="https://mega.nz/embed/f0w33QwT#Uidx_xvWsUXkjVAtRRQLJEqFrdQI1rBx5T414nO0mp0">
+                ▶ Film 1
+            </button>
 
-            <option value="https://mega.nz/file/qooSFJyR#FM5mZbsW_0Xg-9NYYJXJ6X5QSboqP7StruE91LOJvSg">
-                Film 5
-            </option>
-            <option value="https://mega.nz/file/30BQhJwR#qrbpfEK-WQR_Nk44yuOYWXidueR049JRfcNzMiwKN-Q">
-                Film 6
-            </option>
+            <button class="film"
+                    data-link="https://mega.nz/file/KkI31YAL#rIEGTnFf0dxjtNtVkmjuMfBtBB4dvETMjYadaMXVrHw">
+                ▶ Film 2
+            </button>
 
-        </select>
+            <button class="film"
+                    data-link="https://mega.nz/file/CooTwJxT#Em9MUAfGRCUp2Hq6SDAgtD3TaU0myX6kYkMAzBr2hv0">
+                ▶ Film 3
+            </button>
+
+            <button class="film"
+                    data-link="https://mega.nz/file/SxYwAZ5L#9MwIBVkZUG5ZyNHk7maGckswNJt34COdNrkj57gveOs">
+                ▶ Film 4
+            </button>
+
+            <button class="film"
+                    data-link="https://mega.nz/file/qooSFJyR#FM5mZbsW_0Xg-9NYYJXJ6X5QSboqP7StruE91LOJvSg">
+                ▶ Film 5
+            </button>
+
+            <button class="film"
+                    data-link="https://mega.nz/file/30BQhJwR#qrbpfEK-WQR_Nk44yuOYWXidueR049JRfcNzMiwKN-Q">
+                ▶ Film 6
+            </button>
+
+        </div>
+
     </div>
 
+    <!-- ODTWARZACZ -->
+
     <div class="player">
+
         <iframe id="filmPlayer"
                 allow="autoplay; fullscreen; picture-in-picture"
                 allowfullscreen>
         </iframe>
+
     </div>
 
     <script>
-        const select = document.getElementById("filmSelect");
+
+        const films = document.querySelectorAll(".film");
         const player = document.getElementById("filmPlayer");
 
-        select.addEventListener("change", function () {
-        let link = this.value;
+        let currentIndex = 0;
 
-        if (!link || link.startsWith("LINK_DO_")) {
-        player.src = "about:blank";
-        return;
-        }
+        // Wybór filmu
+
+        function playFilm(index) {
+
+        if (index < 0 || index >= films.length) return;
+
+        currentIndex = index;
+
+        films.forEach(film => {
+        film.classList.remove("selected");
+        });
+
+        const selected = films[index];
+
+        selected.classList.add("selected");
+
+        let link = selected.dataset.link;
 
         link = link.replace(
         "mega.nz/file/",
@@ -112,7 +183,48 @@
         );
 
         player.src = link;
+
+        selected.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth"
         });
+        }
+
+        // Kliknięcie filmu
+
+        films.forEach((film, index) => {
+
+        film.addEventListener("click", () => {
+        playFilm(index);
+        });
+
+        });
+
+        // Obsługa pilota TV
+
+        document.addEventListener("keydown", function(e) {
+
+        if (
+        e.key === "ArrowDown" ||
+        e.key === "ArrowUp"
+        ) {
+        e.preventDefault();
+
+        if (e.key === "ArrowDown") {
+        playFilm(currentIndex + 1);
+        }
+
+        if (e.key === "ArrowUp") {
+        playFilm(currentIndex - 1);
+        }
+        }
+
+        });
+
+        // Uruchom pierwszy film
+
+        playFilm(0);
+
     </script>
 
 </body>
